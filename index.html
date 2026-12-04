@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PactumSync — AI-Powered Contract & Invoice Auditor</title>
+  <meta name="description" content="PactumSync autonomously audits enterprise invoices against master services agreements, identifying billing discrepancies, SLA drift, and unapplied volume discounts.">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Top Environment Notice Banner -->
+  <div class="env-banner" role="alert" id="envBanner">
+    <div class="env-banner-content">
+      <span class="env-tag">DEMO ENVIRONMENT</span>
+      <span class="env-text">
+        Potential discrepancies are algorithmic flags for <strong>human auditor verification</strong>. Simulated test data active. No real AI or third-party ERP pipelines connected.
+      </span>
+    </div>
+    <button class="env-dismiss-btn" id="dismissBannerBtn" aria-label="Dismiss banner" title="Dismiss banner">&times;</button>
+  </div>
+
+  <!-- Main Application Wrapper -->
+  <div class="app-layout">
+    
+    <!-- Collapsible / Responsive Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="brand-info">
+            <span class="brand-name">PactumSync</span>
+            <span class="brand-tag">Enterprise FinOps</span>
+          </div>
+        </div>
+        <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close sidebar">&times;</button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">AUDIT PLATFORM</div>
+        <button class="nav-item active" data-view="dashboard" id="navDashboard">
+          <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <span>Dashboard</span>
+          <span class="nav-badge live">Live</span>
+        </button>
+
+        <button class="nav-item" data-view="contracts" id="navContracts">
+          <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          <span>Contracts & MSAs</span>
+          <span class="nav-count" id="navContractCount">48</span>
+        </button>
+
+        <button class="nav-item" data-view="invoices" id="navInvoices">
+          <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"></path>
+            <line x1="8" y1="7" x2="16" y2="7"></line>
+            <line x1="8" y1="11" x2="16" y2="11"></line>
+            <line x1="8" y1="15" x2="13" y2="15"></line>
+          </svg>
+          <span>Invoices Reviewed</span>
+          <span class="nav-count" id="navInvoiceCount">312</span>
+        </button>
+
+        <button class="nav-item" data-view="findings" id="navFindings">
+          <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span>Audit Findings</span>
+          <span class="nav-badge alert" id="navAlertCount">14 Flagged</span>
+        </button>
+
+        <div class="nav-section-label">CONFIGURATION</div>
+        <button class="nav-item" data-view="settings" id="navSettings">
+          <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Settings & Rules</span>
+        </button>
+      </nav>
+
+      <!-- Sidebar Footer / Environment Indicator -->
+      <div class="sidebar-footer">
+        <div class="system-status-pill">
+          <span class="status-dot pulsing"></span>
+          <div class="status-texts">
+            <span class="status-title">Audit Engine Mock</span>
+            <span class="status-sub">Rule Verification Ready</span>
+          </div>
+        </div>
+        <div class="user-profile-preview">
+          <div class="user-avatar">JD</div>
+          <div class="user-details">
+            <span class="user-name">Jordan Diaz</span>
+            <span class="user-role">Lead Auditor (FinOps)</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content" id="mainContent">
+      
+      <!-- Top Navigation Bar -->
+      <header class="top-header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="page-title-group">
+            <h1 class="page-heading" id="currentViewTitle">Continuous Contract & Invoice Auditor</h1>
+            <p class="page-subheading" id="currentViewSubtitle">Real-time discrepancy detection across active vendor agreements and inbound billing</p>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <!-- Global Search Input -->
+          <div class="search-box">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="globalSearchInput" placeholder="Search contracts, vendors, or invoice #..." autocomplete="off">
+            <kbd class="search-shortcut">⌘K</kbd>
+          </div>
+
+          <!-- Quick Action Buttons -->
+          <div class="header-actions">
+            <button class="btn btn-secondary" id="simulateBatchBtn" title="Load synthetic test invoice batch">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+              <span>Simulate Inbound Batch</span>
+            </button>
+
+            <button class="btn btn-primary" id="newAuditUploadBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Upload Agreement / Invoice</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Scrollable Workspace Body -->
+      <div class="view-container">
+
+        <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+        <section class="view-panel active" id="viewDashboard">
+          
+          <!-- KPI Summary Cards Grid -->
+          <div class="stats-grid">
+            <!-- Card 1: Total Contracts -->
+            <div class="stat-card">
+              <div class="stat-header">
+                <span class="stat-label">Active Contracts</span>
+                <span class="stat-icon-wrapper primary">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                  </svg>
+                </span>
+              </div>
+              <div class="stat-value" id="kpiTotalContracts">48</div>
+              <div class="stat-footer">
+                <span class="badge positive">+4 this quarter</span>
+                <span class="stat-context">Indexed & rule-mapped</span>
+              </div>
+            </div>
+
+            <!-- Card 2: Invoices Reviewed -->
+            <div class="stat-card" id="kpiCardInvoicesReviewed" style="cursor: pointer;" title="View Invoices Reviewed">
+              <div class="stat-header">
+                <span class="stat-label">Invoices Reviewed</span>
+                <span class="stat-icon-wrapper success">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </span>
+              </div>
+              <div class="stat-value" id="kpiInvoicesReviewed">312</div>
+              <div class="stat-footer">
+                <span class="badge neutral">95.5% pass rate</span>
+                <span class="stat-context">Past 90 days</span>
+              </div>
+            </div>
+
+            <!-- Card 3: Potential Discrepancies -->
+            <div class="stat-card alert-highlight">
+              <div class="stat-header">
+                <span class="stat-label">Potential Discrepancies</span>
+                <span class="stat-icon-wrapper warning">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
+                </span>
+              </div>
+              <div class="stat-value danger-text" id="kpiPotentialDiscrepancies">14</div>
+              <div class="stat-footer">
+                <span class="badge warning-badge">Requires Human Review</span>
+                <span class="stat-context">Unresolved flags</span>
+              </div>
+            </div>
+
+            <!-- Card 4: Flagged Amount -->
+            <div class="stat-card">
+              <div class="stat-header">
+                <span class="stat-label">Flagged Variance Total</span>
+                <span class="stat-icon-wrapper danger">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="1" x2="12" y2="23"></line>
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                  </svg>
+                </span>
+              </div>
+              <div class="stat-value monospace" id="kpiFlaggedAmount">$342,850.00</div>
+              <div class="stat-footer">
+                <span class="badge danger-badge">Potential Leakage</span>
+                <span class="stat-context">Pending audit resolution</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section: Discrepancy Alerts & Critical Rule Breaches -->
+          <div class="card discrepancy-banner-card">
+            <div class="card-header">
+              <div class="card-title-lockup">
+                <span class="pill-dot danger"></span>
+                <h2 class="card-title">High-Priority Discrepancy Alerts</h2>
+                <span class="tag-counter" id="alertCountTag">3 Critical</span>
+              </div>
+              <div class="header-filter-tabs" id="alertCategoryFilters">
+                <button class="filter-chip active" data-filter="all">All Alerts</button>
+                <button class="filter-chip" data-filter="escalation">Price Escalation</button>
+                <button class="filter-chip" data-filter="sla">SLA Penalty</button>
+                <button class="filter-chip" data-filter="volume">Volume Rebate</button>
+              </div>
+            </div>
+
+            <!-- Alerts Stream Container -->
+            <div class="alerts-stream" id="alertsStream">
+              <!-- Dynamically populated via JS -->
+            </div>
+          </div>
+
+          <!-- Section: Recent Audit Log Table -->
+          <div class="card table-card">
+            <div class="card-header table-header-flex">
+              <div>
+                <h2 class="card-title">Recent Inbound Invoice Audits</h2>
+                <p class="card-subtitle">Showing cross-referenced line items against executable contractual stipulations</p>
+              </div>
+              
+              <!-- Filter & View Controls -->
+              <div class="table-actions-group">
+                <div class="segmented-control" id="statusFilterControl">
+                  <button class="segment-btn active" data-status="all">All (8)</button>
+                  <button class="segment-btn" data-status="flagged">Needs Review</button>
+                  <button class="segment-btn" data-status="verified">Verified Match</button>
+                  <button class="segment-btn" data-status="disputed">Disputed</button>
+                </div>
+                <button class="btn btn-sm btn-ghost" id="exportAuditSummaryBtn">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span>Export CSV</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Responsive Table Wrapper -->
+            <div class="table-responsive">
+              <table class="audit-table" id="auditTable">
+                <thead>
+                  <tr>
+                    <th>Invoice & Date</th>
+                    <th>Vendor / Agreement</th>
+                    <th>Invoiced Amount</th>
+                    <th>Expected / Rule Cap</th>
+                    <th>Variance (Delta)</th>
+                    <th>Flag Classification</th>
+                    <th>Audit Status</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="auditTableBody">
+                  <!-- Populated via script.js -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Table Footer -->
+            <div class="table-footer">
+              <span class="table-info" id="tableRecordCount">Showing 8 of 8 records</span>
+              <div class="table-pagination">
+                <button class="btn-icon" disabled aria-label="Previous page">‹</button>
+                <span class="page-indicator">Page 1 of 1</span>
+                <button class="btn-icon" disabled aria-label="Next page">›</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: CONTRACTS ==================== -->
+        <section class="view-panel" id="viewContracts">
+          <div class="section-intro">
+            <div>
+              <h2 class="section-title">Master Services Agreements & Rate Cards</h2>
+              <p class="section-subtitle">Indexed contracts with parsed mathematical constraints, escalation caps, and SLA obligations</p>
+            </div>
+            <button class="btn btn-primary" id="addContractBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Index New Contract</span>
+            </button>
+          </div>
+
+          <div class="contracts-grid" id="contractsGrid">
+            <!-- Populated via JS -->
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: INVOICES ==================== -->
+        <section class="view-panel" id="viewInvoices">
+          <div class="section-intro invoices-section-intro">
+            <div>
+              <div class="title-with-badge">
+                <h2 class="section-title">Invoices Reviewed & Audit Ledger</h2>
+                <span class="demo-tag">PROTOTYPE DEMO</span>
+              </div>
+              <p class="section-subtitle">Real-time ledger of inbound invoices synced from ERPs with automated contract variance verification</p>
+            </div>
+            <div class="section-actions-group">
+              <div class="invoice-search-filter">
+                <svg class="filter-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" class="input-text" id="invoiceFilterInput" placeholder="Filter invoices by number or vendor...">
+              </div>
+              <button class="btn btn-primary" id="btnToggleInvoiceChecker">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span id="btnToggleCheckerText">Add New Invoice</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ==================== INVOICE CHECKER ENGINE PANEL ==================== -->
+          <div class="card invoice-checker-card" id="invoiceCheckerPanel">
+            <div class="checker-card-header">
+              <div class="checker-header-left">
+                <div class="checker-icon-wrap">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <path d="M9 15l2 2 4-4"></path>
+                  </svg>
+                </div>
+                <div>
+                  <div class="checker-title-row">
+                    <h3 class="checker-title">Contract & Invoice Variance Checker</h3>
+                    <span class="demo-tag">DEMO PROTOTYPE</span>
+                    <span class="calc-tag">CLIENT-SIDE LOGIC</span>
+                  </div>
+                  <p class="checker-subtitle">Verify billed invoice totals against contracted baseline caps. Automatically flags potential overcharge discrepancies for human review.</p>
+                </div>
+              </div>
+              <div class="checker-header-right">
+                <button type="button" class="btn btn-sm btn-ghost" id="btnCloseInvoiceChecker" title="Hide Invoice Checker">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                  <span>Hide Checker</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Demo Scenarios Bar -->
+            <div class="demo-presets-bar">
+              <div class="presets-label">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+                <span>Quick Demo Scenarios:</span>
+              </div>
+              <div class="presets-buttons">
+                <button type="button" class="preset-chip" id="presetDiscrepancy" title="Load sample scenario with unauthorized overage">
+                  <span class="preset-dot danger"></span>
+                  <span>Scenario 1: Overcharge Discrepancy (+$13,500.00)</span>
+                </button>
+                <button type="button" class="preset-chip" id="presetCompliant" title="Load sample scenario matching exact contractual cap">
+                  <span class="preset-dot success"></span>
+                  <span>Scenario 2: Compliant Baseline Match ($0.00)</span>
+                </button>
+                <button type="button" class="preset-chip" id="presetUnderBilling" title="Load sample scenario under contractual allowance">
+                  <span class="preset-dot info"></span>
+                  <span>Scenario 3: Under-Billing Variance (-$1,600.00)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Invoice Entry Form -->
+            <form id="invoiceCheckerForm" novalidate>
+              <div class="form-grid">
+                <!-- 1. Vendor Name -->
+                <div class="form-group" id="groupVendorName">
+                  <label for="invVendorName" class="form-label">
+                    <span>Vendor Name</span>
+                    <span class="required-star">*</span>
+                  </label>
+                  <div class="input-wrapper">
+                    <input 
+                      type="text" 
+                      id="invVendorName" 
+                      name="vendorName" 
+                      class="form-control" 
+                      placeholder="e.g. DataCore Cloud Systems" 
+                      list="vendorSuggestions"
+                      required
+                      autocomplete="off"
+                    >
+                    <datalist id="vendorSuggestions">
+                      <option value="DataCore Cloud Systems"></option>
+                      <option value="Apex Logistics & Freight"></option>
+                      <option value="Nexus Enterprise Software"></option>
+                      <option value="Veritas Legal & Compliance Partners"></option>
+                    </datalist>
+                  </div>
+                  <div class="form-error-msg" id="errVendorName">Please enter a vendor or counterparty name.</div>
+                </div>
+
+                <!-- 2. Invoice Number -->
+                <div class="form-group" id="groupInvoiceNumber">
+                  <label for="invInvoiceNumber" class="form-label">
+                    <span>Invoice Number</span>
+                    <span class="required-star">*</span>
+                  </label>
+                  <div class="input-wrapper">
+                    <input 
+                      type="text" 
+                      id="invInvoiceNumber" 
+                      name="invoiceNumber" 
+                      class="form-control" 
+                      placeholder="e.g. INV-9904" 
+                      required
+                      autocomplete="off"
+                    >
+                  </div>
+                  <div class="form-error-msg" id="errInvoiceNumber">Please enter an invoice reference number.</div>
+                </div>
+
+                <!-- 3. Contract Reference -->
+                <div class="form-group" id="groupContractRef">
+                  <label for="invContractRef" class="form-label">
+                    <span>Contract Reference</span>
+                    <span class="required-star">*</span>
+                  </label>
+                  <div class="input-wrapper">
+                    <input 
+                      type="text" 
+                      id="invContractRef" 
+                      name="contractRef" 
+                      class="form-control" 
+                      placeholder="e.g. MSA-2024-089" 
+                      list="contractSuggestions"
+                      required
+                      autocomplete="off"
+                    >
+                    <datalist id="contractSuggestions">
+                      <option value="MSA-2024-089 (DataCore Cloud Systems)"></option>
+                      <option value="MSA-2023-142 (Apex Logistics & Freight)"></option>
+                      <option value="MSA-2024-011 (Nexus Enterprise Software)"></option>
+                      <option value="MSA-2023-205 (Veritas Legal & Compliance Partners)"></option>
+                    </datalist>
+                  </div>
+                  <div class="form-error-msg" id="errContractRef">Please enter a contract reference ID.</div>
+                </div>
+
+                <!-- 4. Contract Amount -->
+                <div class="form-group" id="groupContractAmount">
+                  <label for="invContractAmount" class="form-label">
+                    <span>Contract Amount</span>
+                    <span class="required-star">*</span>
+                  </label>
+                  <div class="input-wrapper currency-input">
+                    <span class="currency-symbol">$</span>
+                    <input 
+                      type="number" 
+                      id="invContractAmount" 
+                      name="contractAmount" 
+                      class="form-control amount-field" 
+                      placeholder="0.00" 
+                      step="0.01" 
+                      min="0"
+                      required
+                    >
+                  </div>
+                  <div class="form-helper">Agreed contract limit or baseline cap</div>
+                  <div class="form-error-msg" id="errContractAmount">Please enter a valid non-negative contract amount.</div>
+                </div>
+
+                <!-- 5. Invoice Amount -->
+                <div class="form-group" id="groupInvoiceAmount">
+                  <label for="invInvoiceAmount" class="form-label">
+                    <span>Invoice Amount</span>
+                    <span class="required-star">*</span>
+                  </label>
+                  <div class="input-wrapper currency-input">
+                    <span class="currency-symbol">$</span>
+                    <input 
+                      type="number" 
+                      id="invInvoiceAmount" 
+                      name="invoiceAmount" 
+                      class="form-control amount-field" 
+                      placeholder="0.00" 
+                      step="0.01" 
+                      min="0"
+                      required
+                    >
+                  </div>
+                  <div class="form-helper">Gross billed amount on inbound invoice</div>
+                  <div class="form-error-msg" id="errInvoiceAmount">Please enter a valid non-negative invoice amount.</div>
+                </div>
+              </div>
+
+              <!-- Form Action Bar -->
+              <div class="form-actions-row">
+                <div class="calc-formula-hint">
+                  <span>Mathematical Rule:</span>
+                  <code>Difference = Invoice Amount - Contract Amount</code>
+                </div>
+                <div class="actions-right">
+                  <button type="button" class="btn btn-secondary" id="btnResetCheckerForm">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="1 4 1 10 7 10"></polyline>
+                      <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                    </svg>
+                    <span>Clear</span>
+                  </button>
+                  <button type="submit" class="btn btn-primary" id="btnCheckInvoice">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <span>Check Invoice</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <!-- Dynamic Result Area -->
+            <div class="checker-result-wrapper" id="checkerResultWrapper" style="display: none;">
+              <!-- Dynamically rendered via JavaScript -->
+            </div>
+          </div>
+
+          <!-- Existing Invoices Reviewed Table Card -->
+          <div class="card table-card">
+            <div class="card-header table-header-flex">
+              <div>
+                <h3 class="card-title">Inbound Invoices Reviewed</h3>
+                <p class="card-subtitle">Verified invoices cross-referenced against active contractual rate caps and audit stipulations</p>
+              </div>
+              <div class="table-info" id="invoicesRecordCountBadge">8 Total Invoices</div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="audit-table">
+                <thead>
+                  <tr>
+                    <th>Invoice Reference</th>
+                    <th>Counterparty</th>
+                    <th>Billing Period</th>
+                    <th>Total Invoiced</th>
+                    <th>Validation Check</th>
+                    <th>ERP Sync State</th>
+                    <th class="text-right">Audit Detail</th>
+                  </tr>
+                </thead>
+                <tbody id="invoicesListBody">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: AUDIT FINDINGS ==================== -->
+        <section class="view-panel" id="viewFindings">
+          <div class="section-intro">
+            <div>
+              <h2 class="section-title">Audit Findings & Human-in-the-Loop Queue</h2>
+              <p class="section-subtitle">Algorithmic variance flags requiring manual confirmation, dispute memo drafting, or approved exception filing</p>
+            </div>
+            <div class="findings-summary-pill">
+              <span class="flag-counter-badge" id="findingsQueueCount">4 Pending Action</span>
+            </div>
+          </div>
+
+          <div class="findings-container" id="findingsQueueList">
+            <!-- Populated via JS -->
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5: SETTINGS ==================== -->
+        <section class="view-panel" id="viewSettings">
+          <div class="section-intro">
+            <div>
+              <h2 class="section-title">Audit Engine Parameters & Integrations</h2>
+              <p class="section-subtitle">Configure mathematical variance tolerances, simulated ERP endpoints, and notification webhooks</p>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <div class="card settings-card">
+              <h3 class="settings-card-title">Variance Sensitivity Rules</h3>
+              <p class="settings-card-desc">Set strictness thresholds for automatic discrepancy flags.</p>
+              
+              <div class="setting-row">
+                <div class="setting-info">
+                  <span class="setting-name">Price Escalation Tolerance</span>
+                  <span class="setting-desc">Flag any price increase exceeding contractual caps by more than:</span>
+                </div>
+                <div class="setting-control">
+                  <select class="select-box" id="toleranceEscalation">
+                    <option value="0">0.0% (Zero Tolerance)</option>
+                    <option value="0.5" selected>0.5% (Recommended)</option>
+                    <option value="1.0">1.0% (Relaxed)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-info">
+                  <span class="setting-name">SLA Downtime Penalty Audit</span>
+                  <span class="setting-desc">Cross-check AP invoices against infrastructure telemetry logs (e.g. Datadog):</span>
+                </div>
+                <div class="setting-control">
+                  <label class="toggle-switch">
+                    <input type="checkbox" id="toggleSlaAudit" checked>
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-info">
+                  <span class="setting-name">Volume Tier Auto-Reconciliation</span>
+                  <span class="setting-desc">Automatically calculate retroactive rebates when cumulative quarterly spend triggers tier thresholds:</span>
+                </div>
+                <div class="setting-control">
+                  <label class="toggle-switch">
+                    <input type="checkbox" id="toggleVolumeAudit" checked>
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="settings-footer">
+                <button class="btn btn-primary" id="saveRulesBtn">Save Rule Parameters</button>
+              </div>
+            </div>
+
+            <div class="card settings-card">
+              <h3 class="settings-card-title">Simulated ERP & Storage Connectors</h3>
+              <p class="settings-card-desc">Connector status for mock financial data sources.</p>
+
+              <div class="connector-list">
+                <div class="connector-item">
+                  <div class="connector-meta">
+                    <div class="connector-icon sap">SAP</div>
+                    <div>
+                      <div class="connector-title">SAP S/4HANA (AP Ledger)</div>
+                      <div class="connector-status online">Simulated Live • 42ms ping</div>
+                    </div>
+                  </div>
+                  <button class="btn btn-sm btn-ghost" onclick="window.PactumApp.showToast('SAP S/4HANA connection verified in demo sandbox.', 'info')">Test Ping</button>
+                </div>
+
+                <div class="connector-item">
+                  <div class="connector-meta">
+                    <div class="connector-icon netsuite">NS</div>
+                    <div>
+                      <div class="connector-title">Oracle NetSuite ERP</div>
+                      <div class="connector-status online">Simulated Live • 38ms ping</div>
+                    </div>
+                  </div>
+                  <button class="btn btn-sm btn-ghost" onclick="window.PactumApp.showToast('NetSuite ERP connection verified in demo sandbox.', 'info')">Test Ping</button>
+                </div>
+
+                <div class="connector-item">
+                  <div class="connector-meta">
+                    <div class="connector-icon ironclad">IC</div>
+                    <div>
+                      <div class="connector-title">Ironclad CLM (Contract Repository)</div>
+                      <div class="connector-status online">Simulated Live • 55ms ping</div>
+                    </div>
+                  </div>
+                  <button class="btn btn-sm btn-ghost" onclick="window.PactumApp.showToast('Ironclad CLM repository sync verified.', 'info')">Test Ping</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div> <!-- /view-container -->
+    </main>
+  </div> <!-- /app-layout -->
+
+  <!-- ==================== AUDIT INSPECTION MODAL / DRAWER ==================== -->
+  <div class="modal-backdrop" id="auditModalBackdrop" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-labelledby="modalContractTitle">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-badge danger" id="modalSeverityBadge">CRITICAL DISCREPANCY</span>
+          <h2 class="modal-title" id="modalContractTitle">Contract vs Invoice Reconciliation Detail</h2>
+          <span class="modal-subtitle" id="modalReferenceSubtitle">Invoice #INV-9821 vs Master Agreement #MSA-2024-089</span>
+        </div>
+        <button class="modal-close-btn" id="modalCloseBtn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Human Review Notice -->
+        <div class="human-review-callout">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <div>
+            <strong>Human Auditor Verification Required:</strong>
+            <span>PactumSync has detected an algorithmic discrepancy. Confirm the contractual clause interpretation against the vendor billing excerpt below before initiating dispute proceedings.</span>
+          </div>
+        </div>
+
+        <!-- Comparison Dual Panel -->
+        <div class="diff-grid">
+          <!-- Left: Contractual Stated Rule -->
+          <div class="diff-card contract-clause-side">
+            <div class="diff-card-header">
+              <span class="diff-tag clause">STIPULATED CONTRACT TERM</span>
+              <span class="clause-citation" id="modalClauseCitation">Clause 4.3 — Price Escalation Cap</span>
+            </div>
+            <div class="clause-content-box">
+              <p class="clause-quote" id="modalClauseText">
+                "Annual rate increases shall be capped at the lesser of 3.0% or the annualized Consumer Price Index (CPI-U), applicable only upon the 12-month anniversary of the Effective Date."
+              </p>
+            </div>
+            <div class="rule-math-breakdown">
+              <span class="math-label">Contractual Cap Formula:</span>
+              <code class="math-code" id="modalRuleFormula">Max_Billing = Prior_Year_Base * (1 + 0.030) = $125,000.00</code>
+            </div>
+          </div>
+
+          <!-- Right: Actual Invoice Line Item -->
+          <div class="diff-card invoice-line-side">
+            <div class="diff-card-header">
+              <span class="diff-tag invoice">BILLED LINE ITEM</span>
+              <span class="invoice-citation" id="modalInvoiceCitation">Invoice #INV-9821 • Item #3</span>
+            </div>
+            <div class="clause-content-box billed-box">
+              <div class="line-item-desc" id="modalLineItemDescription">Dedicated Enterprise Cloud Cluster — Q3 Fixed Fee</div>
+              <div class="line-item-amount" id="modalLineItemAmount">$133,125.00</div>
+              <div class="line-item-applied-calc" id="modalAppliedCalculation">Vendor applied +6.50% unilateral index increase (+3.5% over contractual limit).</div>
+            </div>
+            <div class="rule-math-breakdown variance-box">
+              <span class="math-label danger-text">Calculated Overcharge Variance:</span>
+              <code class="math-code danger-text" id="modalVarianceAmount">+$8,125.00 (+6.5% vs +3.0% max)</code>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Audit Analysis Trace -->
+        <div class="audit-trace-card">
+          <div class="trace-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            <span>Automated Audit Logic Trace</span>
+          </div>
+          <p class="trace-explanation" id="modalAuditTrace">
+            Invoice #INV-9821 applies an unindexed rate of $133,125.00 for Q3. Under Clause 4.3 of Master Agreement MSA-2024-089, the maximum permitted quarterly charge is $125,000.00. The $8,125.00 excess constitutes an unauthorized escalation not covered by any signed amendment.
+          </p>
+        </div>
+
+        <!-- Auditor Decision Action Bar -->
+        <div class="modal-decision-zone">
+          <div class="decision-prompt">Auditor Review Verdict:</div>
+          <div class="decision-buttons">
+            <button class="btn btn-outline-success" id="btnApproveException">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span>Approve as Permitted Exception</span>
+            </button>
+            <button class="btn btn-primary" id="btnDraftDispute">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+              </svg>
+              <span>Confirm Discrepancy & Generate Dispute Memo</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== UPLOAD / NEW AUDIT MODAL ==================== -->
+  <div class="modal-backdrop" id="uploadModalBackdrop" aria-hidden="true">
+    <div class="modal-dialog small-dialog" role="dialog">
+      <div class="modal-header">
+        <h2 class="modal-title">Simulate Document Ingestion</h2>
+        <button class="modal-close-btn" id="uploadModalCloseBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-helper-text">
+          In this prototype environment, you can trigger a simulated ingestion of a new contract or inbound invoice to test automated rule reconciliation.
+        </p>
+
+        <div class="upload-dropzone" id="demoDropzone">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <div class="drop-text">Drag & drop agreement or invoice PDF here</div>
+          <span class="drop-subtext">or choose a pre-loaded sample scenario below</span>
+        </div>
+
+        <div class="sample-scenarios">
+          <span class="sample-label">Or load synthetic scenario:</span>
+          <div class="scenario-buttons">
+            <button class="scenario-btn" id="scenarioSlaBreach">Cloud SLA Downtime Violation</button>
+            <button class="scenario-btn" id="scenarioEscalation">Early 8% Price Escalation</button>
+            <button class="scenario-btn" id="scenarioRebate">Unapplied Volume Tier Rebate</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Toast Notification Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="script.js"></script>
+</body>
+</html>
